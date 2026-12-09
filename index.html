@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Candy Pop Princess</title>
+<style>
+*{box-sizing:border-box}
+body{
+margin:0;
+font-family:Arial,sans-serif;
+background:linear-gradient(135deg,#ffb6df,#c9a7ff);
+text-align:center;color:#71345f;
+}
+header{
+background:#ff69b4;color:white;
+padding:15px;border-radius:0 0 25px 25px;
+font-size:25px;font-weight:bold;
+}
+.info{
+display:flex;justify-content:space-around;
+padding:15px;font-weight:bold;font-size:17px;
+}
+#board{
+width:min(94vw,420px);
+margin:10px auto;
+display:grid;
+grid-template-columns:repeat(8,1fr);
+gap:4px;
+background:#fff0fa;
+padding:7px;border-radius:18px;
+}
+.cell{
+aspect-ratio:1;
+border-radius:12px;
+display:flex;align-items:center;
+justify-content:center;
+font-size:clamp(23px,7vw,36px);
+background:#ffffff;
+box-shadow:0 2px 4px #d58ab8;
+cursor:pointer;
+user-select:none;
+}
+.selected{background:#ffe066;transform:scale(.9)}
+button{
+border:0;border-radius:25px;
+padding:13px 25px;margin:8px;
+background:#ff3e9e;color:white;
+font-size:17px;font-weight:bold;
+}
+#message{font-size:18px;font-weight:bold}
+</style>
+</head>
+<body>
+<header>👑 Candy Pop Princess 🍬</header>
+<div class="info">
+<span>⭐ Score: <b id="score">0</b></span>
+<span>🎯 Level: <b id="level">1</b></span>
+<span>❤️ Moves: <b id="moves">25</b></span>
+</div>
+<p>Match 3 or more sweet candies!</p>
+<div id="board"></div>
+<div id="message">Let's Play! 🍭</div>
+<button onclick="newGame()">🔄 New Game</button>
+<script>
+const sweets=["🍬","🍭","🍒","🍇","🍊","🫐"];
+let cells=[],first=null,score=0,moves=25,level=1;
+const board=document.getElementById("board");
+
+function randomSweet(){
+return sweets[Math.floor(Math.random()*sweets.length)];
+}
+function newGame(){
+cells=Array.from({length:64},randomSweet);
+score=0;moves=25;first=null;
+document.getElementById("message").textContent="Match 3 candies!";
+render();update();
+}
+function render(){
+board.innerHTML="";
+cells.forEach((sweet,i)=>{
+let box=document.createElement("div");
+box.className="cell";
+box.textContent=sweet;
+if(first===i)box.classList.add("selected");
+box.onclick=()=>select(i);
+board.appendChild(box);
+});
+}
+function select(i){
+if(moves<=0)return;
+if(first===null){first=i;render();return;}
+let a=first,b=i;
+first=null;
+let ar=Math.floor(a/8),ac=a%8;
+let br=Math.floor(b/8),bc=b%8;
+if(Math.abs(ar-br)+Math.abs(ac-bc)!==1){
+first=b;render();return;
+}
+[cells[a],cells[b]]=[cells[b],cells[a]];
+let matches=findMatches();
+if(matches.length){
+matches.forEach(x=>cells[x]=null);
+score+=matches.length*10;
+moves--;
+setTimeout(()=>{
+for(let c=0;c<8;c++){
+let column=[];
+for(let r=0;r<8;r++){
+let v=cells[r*8+c];
+if(v)column.push(v);
+}
+while(column.length<8)column.unshift(randomSweet());
+for(let r=0;r<8;r++)cells[r*8+c]=column[r];
+}
+if(score>=level*500){level++;}
+render();update();
+},150);
+}else{
+[cells[a],cells[b]]=[cells[b],cells[a]];
+render();
+}
+}
+function findMatches(){
+let found=new Set();
+for(let r=0;r<8;r++)for(let c=0;c<8;c++){
+let i=r*8+c;
+if(c<6&&cells[i]===cells[i+1]&&cells[i]===cells[i+2]){
+let k=c;while(k<8&&cells[r*8+k]===cells[i])found.add(r*8+k++);
+}
+if(r<6&&cells[i]===cells[i+8]&&cells[i]===cells[i+16]){
+let k=r;while(k<8&&cells[k*8+c]===cells[i])found.add(k++*8+c);
+}
+}
+return [...found];
+}
+function update(){
+document.getElementById("score").textContent=score;
+document.getElementById("moves").textContent=moves;
+document.getElementById("level").textContent=level;
+if(moves===0)document.getElementById("message").textContent="Game Over! ⭐ Score: "+score;
+}
+newGame();
+</script>
+</body>
+</html>

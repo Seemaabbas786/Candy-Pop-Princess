@@ -2,366 +2,341 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Candy Pop Princess</title>
 <style>
 *{box-sizing:border-box}
 body{
- margin:0;text-align:center;font-family:Arial,sans-serif;
- background:linear-gradient(145deg,#72c8ff,#e7a5ff,#ffb5df);
- color:#74204e;overflow-x:hidden
+ margin:0;min-height:100vh;font-family:Arial,sans-serif;color:white;
+ background:linear-gradient(160deg,#25105c,#812b9b,#f05b9e);
+ display:flex;justify-content:center;align-items:center;padding:12px
 }
-header{
- background:linear-gradient(90deg,#ff48a5,#ff83ca);
- color:white;padding:17px 5px;font-size:25px;
- font-weight:bold;border-radius:0 0 25px 25px;
- text-shadow:1px 2px 3px #a52a68
+.game{
+ width:min(100%,440px);padding:15px;border:3px solid #ffd9ff;
+ border-radius:28px;background:linear-gradient(160deg,#55218c,#9d3f9e);
+ box-shadow:0 10px 35px #17052e99;text-align:center
 }
-.top{
- display:grid;grid-template-columns:1fr 1fr 1fr;
- gap:6px;padding:10px 6px
+h1{margin:4px 0;color:#ffe98b;text-shadow:2px 3px #68215e;font-size:29px}
+.subtitle{font-size:12px;color:#ffe5fa;margin-bottom:12px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.box{
+ background:#4b176d;border:2px solid #eeb5ff;border-radius:13px;
+ padding:9px 3px;font-weight:bold;font-size:14px
 }
-.panel{
- background:linear-gradient(#fff,#ffd9ee);
- border:3px solid #ff8acb;border-radius:20px;
- padding:8px 3px;box-shadow:0 4px 7px #b86da5
+.box small{display:block;color:#ffd5fa;font-size:11px;margin-bottom:4px}
+.stars{font-size:25px;letter-spacing:5px;color:#777}
+.stars .on{color:#ffe66b;text-shadow:0 0 8px #ffdc38}
+.goal{margin:10px 0;padding:9px;background:#6b247f;border-radius:13px;font-weight:bold}
+.character{font-size:46px;margin:5px}
+.message{font-size:13px;min-height:20px;color:#fff3a7;font-weight:bold}
+.board{
+ display:grid;grid-template-columns:repeat(7,1fr);gap:5px;
+ padding:7px;background:#35105e;border:3px solid #edbaff;
+ border-radius:17px;touch-action:manipulation
 }
-.panel b{font-size:19px}
-.big{font-size:29px;font-weight:bold;color:#d51d79}
-.stars{font-size:20px}
-#goal{font-size:14px;line-height:1.8}
-#princess{font-size:48px;margin:3px}
-#message{font-weight:bold;font-size:17px;min-height:28px}
-#board{
- width:min(96vw,440px);margin:8px auto;
- display:grid;grid-template-columns:repeat(7,1fr);
- gap:4px;padding:7px;border-radius:17px;
- background:linear-gradient(#316ab0,#193d85);
- box-shadow:0 5px 15px #6c399c
+.tile{
+ aspect-ratio:1;border:2px solid #ffffff55;border-radius:12px;
+ display:flex;justify-content:center;align-items:center;
+ font-size:clamp(22px,7vw,34px);cursor:pointer;
+ background:linear-gradient(145deg,#ffffff55,#ffffff08);
+ box-shadow:inset 0 2px 5px #ffffff55,0 3px 3px #19002e66;
+ user-select:none;transition:transform .12s
 }
-.cell{
- aspect-ratio:1;display:flex;align-items:center;
- justify-content:center;border-radius:10px;
- background:linear-gradient(145deg,#8abaff,#4278c5);
- font-size:clamp(23px,7vw,38px);
- cursor:pointer;user-select:none;
- box-shadow:inset 0 1px 5px #fff8;
- transition:transform .12s
-}
-.cell.selected{background:#ffe56e;transform:scale(.83)}
-.cell.empty{opacity:.15}
-.buttons{
- display:flex;justify-content:center;flex-wrap:wrap;
- gap:6px;padding:7px
-}
+.tile.selected{outline:3px solid #fff36c;transform:scale(.91)}
+.tile:active{transform:scale(.9)}
+.controls{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:12px}
 button{
- border:0;border-radius:18px;padding:12px 10px;
- background:linear-gradient(#ff79c4,#e92789);
- color:white;font-size:14px;font-weight:bold;
- box-shadow:0 4px 5px #9e477d;cursor:pointer
+ border:2px solid #ffe2ff;border-radius:13px;padding:10px 3px;
+ color:white;font-weight:bold;background:linear-gradient(#f16ac1,#a62f91);
+ box-shadow:0 3px 0 #68165d;cursor:pointer;font-size:12px
 }
-button:active{transform:scale(.94)}
-.boost{background:linear-gradient(#68d9ff,#1686e4)}
-#stats{
- background:#fff0fa;border-radius:18px;
- margin:8px auto;padding:10px;width:90%;
- font-weight:bold
+button:active{transform:translateY(2px);box-shadow:none}
+button:disabled{opacity:.4}
+.bottom{display:flex;gap:8px;margin-top:10px}
+.bottom button{flex:1;background:linear-gradient(#7049d8,#44239b)}
+.footer{font-size:10px;color:#ffd9fa;margin-top:12px}
+.overlay{
+ display:none;position:fixed;inset:0;background:#160522dd;
+ justify-content:center;align-items:center;padding:20px;z-index:5
 }
-#settings{
- display:none;background:white;padding:18px;
- border-radius:20px;position:fixed;top:25%;left:8%;
- width:84%;z-index:5;box-shadow:0 0 0 100vh #0008
+.dialog{
+ width:min(340px,100%);padding:25px;border:3px solid #ffe48b;
+ border-radius:25px;background:linear-gradient(#8d3da7,#40145f);
+ text-align:center;box-shadow:0 0 30px #ff8bdb
 }
+.dialog h2{color:#ffe98b}
+.dialog button{margin:5px;padding:12px 22px}
 </style>
 </head>
 <body>
+<div class="game">
+ <h1>👑 Candy Pop Princess</h1>
+ <div class="subtitle">✨ A Magical Jewel Match Adventure ✨</div>
 
-<header>👑 Candy Pop Princess 💎</header>
-
-<div class="top">
- <div class="panel">
-  Moves<br><span class="big" id="moves">25</span>
+ <div class="stats">
+  <div class="box"><small>LEVEL</small><span id="level">1</span></div>
+  <div class="box"><small>MOVES</small><span id="moves">25</span></div>
+  <div class="box"><small>COINS 🪙</small><span id="coins">100</span></div>
  </div>
- <div class="panel">
-  Level <b id="level">1</b>
-  <div class="stars" id="stars">☆☆☆</div>
-  ⭐ <span id="score">0</span>
+
+ <div class="goal">🎯 GOAL: <span id="goal">500</span> POINTS<br>
+  <span style="font-size:12px">SCORE: <span id="score">0</span></span>
  </div>
- <div class="panel">
-  Goal
-  <div id="goal">💎 10<br>❤️ 8</div>
+ <div class="stars" id="stars">☆ ☆ ☆</div>
+ <div class="character">👸🏻</div>
+ <div class="message" id="message">Match 3 or more beautiful jewels!</div>
+
+ <div class="board" id="board"></div>
+
+ <div class="controls">
+  <button id="hammer">🔨<br>Hammer<br><small>10 🪙</small></button>
+  <button id="bomb">💣<br>Bomb<br><small>20 🪙</small></button>
+  <button id="shuffle">🔀<br>Shuffle<br><small>15 🪙</small></button>
+  <button id="extra">➕5<br>Moves<br><small>25 🪙</small></button>
  </div>
+ <div class="bottom">
+  <button id="music">🎵 Music ON</button>
+  <button id="sound">🔊 Sound ON</button>
+  <button id="restart">↻ Restart</button>
+ </div>
+ <div class="footer">💖 Match jewels • Earn coins • Save the Princess 💖</div>
 </div>
 
-<div id="princess">👸</div>
-<div id="message">Match 3 jewels to win! 💎</div>
-
-<div id="board"></div>
-
-<div id="stats">
- 🪙 Coins: <span id="coins">0</span>
- &nbsp; ❤️ Lives: <span id="lives">5</span>
-</div>
-
-<div class="buttons">
- <button class="boost" onclick="hammer()">🔨 Hammer <span id="hcount">3</span></button>
- <button class="boost" onclick="bomb()">💣 Bomb <span id="bcount">3</span></button>
- <button class="boost" onclick="shuffle()">🔀 Shuffle</button>
- <button class="boost" onclick="extraMoves()">➕ +5 Moves</button>
-</div>
-
-<div class="buttons">
- <button onclick="toggleMusic()" id="music">🎵 Music OFF</button>
- <button onclick="toggleSound()" id="sound">🔊 Sound ON</button>
- <button onclick="openSettings()">⚙️ Settings</button>
- <button onclick="newGame()">🔄 New Game</button>
-</div>
-
-<div id="settings">
- <h2>⚙️ Settings</h2>
- <p>👑 Candy Pop Princess</p>
- <button onclick="toggleMusic()">🎵 Music ON/OFF</button>
- <button onclick="toggleSound()">🔊 Sound ON/OFF</button>
- <button onclick="closeSettings()">Close</button>
+<div class="overlay" id="overlay">
+ <div class="dialog">
+  <div style="font-size:55px" id="resultEmoji">👑</div>
+  <h2 id="resultTitle">Level Complete!</h2>
+  <p id="resultText"></p>
+  <button id="next">Next Level ➜</button>
+  <button id="again">Play Again ↻</button>
+ </div>
 </div>
 
 <script>
-const N=7;
+const SIZE=7;
 const gems=["💎","🔷","🔶","💚","💜","❤️"];
-let board=[];
-let selected=null;
-let busy=false;
-let score=0,moves=25,level=1,coins=0,lives=5;
-let hammerCount=3,bombCount=3;
-let goalGems=10,goalHearts=8;
-let soundOn=true,musicOn=false;
-let audio=null,musicTimer=null;
+let board=[],selected=null,level=1,moves=25,score=0,coins=100;
+let goal=500,locked=false,tool=null,soundOn=true,musicOn=true;
+let audio=null,musicTimer=null,musicStep=0;
 
-function load(){
+const $=id=>document.getElementById(id);
+function audioStart(){
+ if(!audio) audio=new (window.AudioContext||window.webkitAudioContext)();
+ if(audio.state==="suspended") audio.resume();
+}
+function tone(freq=500,duration=.12,type="sine",volume=.07){
+ if(!soundOn)return;
  try{
- let s=JSON.parse(localStorage.getItem("princessSave")||"{}");
- level=s.level||1;coins=s.coins||0;
- lives=s.lives||5;
+  audioStart();let o=audio.createOscillator(),g=audio.createGain();
+  o.type=type;o.frequency.value=freq;g.gain.value=volume;
+  o.connect(g);g.connect(audio.destination);
+  g.gain.setTargetAtTime(.001,audio.currentTime+duration*.5,.04);
+  o.start();o.stop(audio.currentTime+duration);
  }catch(e){}
 }
-function save(){
- localStorage.setItem("princessSave",
- JSON.stringify({level,coins,lives}));
-}
-function audioStart(){
- if(!audio)audio=new (window.AudioContext||window.webkitAudioContext)();
- if(audio.state==="suspended")audio.resume();
-}
-function tone(freq=600,dur=.13){
- if(!soundOn)return;
+function startMusic(){
+ stopMusic();
+ if(!musicOn)return;
  audioStart();
- let o=audio.createOscillator(),g=audio.createGain();
- o.frequency.value=freq;
- g.gain.setValueAtTime(.07,audio.currentTime);
- g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+dur);
- o.connect(g);g.connect(audio.destination);
- o.start();o.stop(audio.currentTime+dur);
+ const melody=[523,659,784,659,587,698,880,698,523,659,784,988,880,784,659,587];
+ musicStep=0;
+ musicTimer=setInterval(()=>{
+  if(!musicOn)return;
+  let n=melody[musicStep%melody.length];
+  tone(n,.35,"sine",.035);
+  if(musicStep%4===0)tone(n/2,.55,"triangle",.025);
+  musicStep++;
+ },390);
 }
-function toggleSound(){
- soundOn=!soundOn;
- document.getElementById("sound").textContent=
- soundOn?"🔊 Sound ON":"🔇 Sound OFF";
- if(soundOn)tone();
-}
-function toggleMusic(){
- musicOn=!musicOn;
- document.getElementById("music").textContent=
- musicOn?"🎵 Music ON":"🎵 Music OFF";
- clearInterval(musicTimer);
- if(musicOn){
- audioStart();
- let notes=[523,659,784,659,587,698,880,698],i=0;
- musicTimer=setInterval(()=>tone(notes[i++%notes.length],.22),400);
- }
-}
-function openSettings(){document.getElementById("settings").style.display="block"}
-function closeSettings(){document.getElementById("settings").style.display="none"}
-
-function randomGem(){return gems[Math.floor(Math.random()*gems.length)]}
-function createBoard(){
+function stopMusic(){if(musicTimer)clearInterval(musicTimer);musicTimer=null}
+function randomGem(){return Math.floor(Math.random()*gems.length)}
+function makeBoard(){
  board=[];
- for(let r=0;r<N;r++){
- for(let c=0;c<N;c++){
- let x;
- do{x=randomGem()}
- while(
- (c>1&&board[r*N+c-1]===x&&board[r*N+c-2]===x)||
- (r>1&&board[(r-1)*N+c]===x&&board[(r-2)*N+c]===x)
- );
- board.push(x);
- }
+ for(let r=0;r<SIZE;r++){
+  board[r]=[];
+  for(let c=0;c<SIZE;c++){
+   let x;do{x=randomGem()}while(
+    (c>=2&&board[r][c-1]===x&&board[r][c-2]===x)||
+    (r>=2&&board[r-1][c]===x&&board[r-2][c]===x)
+   );
+   board[r][c]=x;
+  }
  }
 }
 function render(){
- let el=document.getElementById("board");
- el.innerHTML="";
- board.forEach((x,i)=>{
- let d=document.createElement("div");
- d.className="cell"+(selected===i?" selected":"");
- d.textContent=x||"";
- d.onclick=()=>choose(i);
- el.appendChild(d);
- });
+ $("board").innerHTML="";
+ for(let r=0;r<SIZE;r++)for(let c=0;c<SIZE;c++){
+  let d=document.createElement("div");
+  d.className="tile"+(selected&&selected.r===r&&selected.c===c?" selected":"");
+  d.textContent=board[r][c]===null?"":gems[board[r][c]];
+  d.onclick=()=>tap(r,c);
+  $("board").appendChild(d);
+ }
+ $("level").textContent=level;
+ $("moves").textContent=moves;
+ $("score").textContent=score;
+ $("coins").textContent=coins;
+ $("goal").textContent=goal;
+ let stars=score>=goal*1.8?3:score>=goal*1.3?2:score>=goal?1:0;
+ $("stars").innerHTML=[0,1,2].map(i=>`<span class="${i<stars?'on':''}">${i<stars?'★':'☆'}</span>`).join(" ");
 }
-function update(){
- document.getElementById("moves").textContent=moves;
- document.getElementById("level").textContent=level;
- document.getElementById("score").textContent=score;
- document.getElementById("coins").textContent=coins;
- document.getElementById("lives").textContent=lives;
- document.getElementById("hcount").textContent=hammerCount;
- document.getElementById("bcount").textContent=bombCount;
- document.getElementById("goal").innerHTML=
- "💎 "+goalGems+"<br>❤️ "+goalHearts;
- let stars=score>=goalGems*60?"★★★":
- score>=goalGems*35?"★★☆":
- score>=goalGems*15?"★☆☆":"☆☆☆";
- document.getElementById("stars").textContent=stars;
+function matches(){
+ let found=new Set();
+ for(let r=0;r<SIZE;r++){
+  let start=0;
+  while(start<SIZE){
+   let end=start+1;
+   while(end<SIZE&&board[r][start]!==null&&board[r][end]===board[r][start])end++;
+   if(board[r][start]!==null&&end-start>=3)
+    for(let c=start;c<end;c++)found.add(r*SIZE+c);
+   start=end;
+  }
+ }
+ for(let c=0;c<SIZE;c++){
+  let start=0;
+  while(start<SIZE){
+   let end=start+1;
+   while(end<SIZE&&board[start][c]!==null&&board[end][c]===board[start][c])end++;
+   if(board[start][c]!==null&&end-start>=3)
+    for(let r=start;r<end;r++)found.add(r*SIZE+c);
+   start=end;
+  }
+ }
+ return [...found];
 }
-function findMatches(){
- let set=new Set();
- for(let r=0;r<N;r++){
- for(let c=0;c<N;c++){
- let i=r*N+c,x=board[i];
- if(!x)continue;
- if(c<5&&x===board[i+1]&&x===board[i+2]){
- let k=c;while(k<N&&board[r*N+k]===x)set.add(r*N+k++);
+function hasMove(){
+ for(let r=0;r<SIZE;r++)for(let c=0;c<SIZE;c++){
+  for(let [dr,dc] of [[0,1],[1,0]]){
+   let rr=r+dr,cc=c+dc;if(rr>=SIZE||cc>=SIZE)continue;
+   [board[r][c],board[rr][cc]]=[board[rr][cc],board[r][c]];
+   let yes=matches().length>0;
+   [board[r][c],board[rr][cc]]=[board[rr][cc],board[r][c]];
+   if(yes)return true;
+  }
  }
- if(r<5&&x===board[i+N]&&x===board[i+2*N]){
- let k=r;while(k<N&&board[k*N+c]===x)set.add(k++*N+c);
- }
- }
- }
- return [...set];
-}
-function adjacent(a,b){
- return Math.abs(Math.floor(a/N)-Math.floor(b/N))+
- Math.abs(a%N-b%N)===1;
-}
-function wait(t){return new Promise(r=>setTimeout(r,t))}
-async function choose(i){
- if(busy||moves<=0)return;
- if(selected===null){selected=i;render();return}
- let a=selected,b=i;selected=null;
- if(a===b){render();return}
- if(!adjacent(a,b)){selected=b;render();return}
- busy=true;
- [board[a],board[b]]=[board[b],board[a]];
- render();await wait(120);
- let found=findMatches();
- if(!found.length){
- [board[a],board[b]]=[board[b],board[a]];
- render();busy=false;tone(180);return;
- }
- moves--;
- await clearAll(found);
- await finish();
-}
-async function clearAll(found){
- while(found.length){
- for(let i of found){
- if(board[i]==="❤️")goalHearts=Math.max(0,goalHearts-1);
- else goalGems=Math.max(0,goalGems-1);
- board[i]=null;
- }
- score+=found.length*10;
- tone(700,.15);
- render();update();await wait(180);
- for(let c=0;c<N;c++){
- let col=[];
- for(let r=N-1;r>=0;r--)if(board[r*N+c])col.push(board[r*N+c]);
- while(col.length<N)col.push(randomGem());
- for(let r=N-1;r>=0;r--)board[r*N+c]=col[N-1-r];
- }
- render();await wait(160);
- found=findMatches();
- }
-}
-async function finish(){
- if(goalGems<=0&&goalHearts<=0){
- coins+=level*20+50;
- document.getElementById("message").textContent="🎉 Level Complete! +Coins 🪙";
- tone(950,.3);
- save();update();busy=false;
- setTimeout(()=>{
- level++;score=0;moves=25;
- goalGems=10+level*2;goalHearts=8+level;
- hammerCount+=1;bombCount+=1;
- createBoard();update();render();save();
- document.getElementById("message").textContent="👑 Welcome to Level "+level+"!";
- },1400);
- return;
- }
- if(moves<=0){
- document.getElementById("message").textContent="Game Over! Try again ❤️";
- lives=Math.max(0,lives-1);save();
- }else{
- document.getElementById("message").textContent="Great Match! 💎";
- }
- update();render();busy=false;
-}
-function useAt(i){
- if(board[i]){
- if(board[i]==="❤️")goalHearts=Math.max(0,goalHearts-1);
- else goalGems=Math.max(0,goalGems-1);
- board[i]=null;score+=30;
- }
-}
-function hammer(){
- if(busy||moves<=0||hammerCount<=0)return;
- if(selected===null){document.getElementById("message").textContent="First select a jewel!";return}
- busy=true;hammerCount--;moves--;
- useAt(selected);selected=null;
- refill();finish();
-}
-function bomb(){
- if(busy||moves<=0||bombCount<=0)return;
- if(selected===null){document.getElementById("message").textContent="First select a jewel!";return}
- busy=true;bombCount--;moves--;
- let r=Math.floor(selected/N),c=selected%N;
- for(let y=Math.max(0,r-1);y<=Math.min(N-1,r+1);y++)
- for(let x=Math.max(0,c-1);x<=Math.min(N-1,c+1);x++)
- useAt(y*N+x);
- selected=null;refill();finish();
+ return false;
 }
 function refill(){
- for(let c=0;c<N;c++){
- let col=[];
- for(let r=N-1;r>=0;r--)if(board[r*N+c])col.push(board[r*N+c]);
- while(col.length<N)col.push(randomGem());
- for(let r=N-1;r>=0;r--)board[r*N+c]=col[N-1-r];
+ for(let c=0;c<SIZE;c++){
+  let vals=[];
+  for(let r=SIZE-1;r>=0;r--)if(board[r][c]!==null)vals.push(board[r][c]);
+  while(vals.length<SIZE)vals.push(randomGem());
+  for(let r=SIZE-1;r>=0;r--)board[r][c]=vals[SIZE-1-r];
  }
- render();update();tone(800);
 }
-function shuffle(){
- if(busy||moves<=0)return;
- createBoard();selected=null;moves--;
- document.getElementById("message").textContent="Board shuffled!";
- render();update();tone(600);
+function clearMatches(){
+ let m=matches();
+ if(!m.length){locked=false;render();return}
+ m.forEach(i=>board[Math.floor(i/SIZE)][i%SIZE]=null);
+ score+=m.length*20;
+ coins+=Math.max(1,Math.floor(m.length/3));
+ tone(740,.16,"triangle");
+ render();
+ setTimeout(()=>{
+  refill();render();
+  setTimeout(clearMatches,100);
+ },120);
 }
-function extraMoves(){
- if(busy||moves<=0)return;
- if(coins<30){
- document.getElementById("message").textContent="Need 30 coins for +5 moves!";
- return;
+function tap(r,c){
+ if(locked)return;
+ audioStart();
+ if(tool){
+  useTool(r,c);return;
  }
- coins-=30;moves+=5;
- document.getElementById("message").textContent="🎁 5 Extra Moves!";
- update();save();tone(850);
+ if(!selected){selected={r,c};render();return}
+ let a=selected;selected=null;
+ if(Math.abs(a.r-r)+Math.abs(a.c-c)!==1){
+  selected={r,c};render();return;
+ }
+ [board[a.r][a.c],board[r][c]]=[board[r][c],board[a.r][a.c]];
+ if(!matches().length){
+  [board[a.r][a.c],board[r][c]]=[board[r][c],board[a.r][a.c]];
+  $("message").textContent="Try another match! 💎";
+  tone(180,.12,"square");render();return;
+ }
+ moves--;locked=true;$("message").textContent="Beautiful match! ✨";
+ render();setTimeout(clearMatches,120);
+ setTimeout(checkEnd,700);
 }
-function newGame(){
- score=0;moves=25;selected=null;busy=false;
- goalGems=10+level*2;goalHearts=8+level;
- hammerCount=3;bombCount=3;
- createBoard();render();update();
- document.getElementById("message").textContent="Match 3 jewels! 💎";
+function checkEnd(){
+ if(locked)return;
+ if(score>=goal){
+  locked=true;coins+=50+level*5;
+  $("resultEmoji").textContent="👑";
+  $("resultTitle").textContent="Level Complete!";
+  $("resultText").textContent="Amazing! You earned bonus coins. 🌟";
+  $("next").style.display="inline-block";
+  $("overlay").style.display="flex";tone(880,.5,"sine");
+ }else if(moves<=0){
+  locked=true;
+  $("resultEmoji").textContent="💗";
+  $("resultTitle").textContent="Try Again!";
+  $("resultText").textContent="You need more points. Try this level again!";
+  $("next").style.display="none";
+  $("overlay").style.display="flex";
+ }
+ render();
 }
-load();newGame();
+function useTool(r,c){
+ let cost=tool==="hammer"?10:tool==="bomb"?20:15;
+ if(coins<cost){$("message").textContent="Not enough coins! 🪙";tool=null;return}
+ coins-=cost;
+ if(tool==="hammer"){
+  board[r][c]=null;
+ }else if(tool==="bomb"){
+  for(let rr=Math.max(0,r-1);rr<=Math.min(SIZE-1,r+1);rr++)
+   for(let cc=Math.max(0,c-1);cc<=Math.min(SIZE-1,c+1);cc++)board[rr][cc]=null;
+ }else if(tool==="shuffle"){
+  let all=board.flat().sort(()=>Math.random()-.5);
+  board=Array.from({length:SIZE},(_,rr)=>all.slice(rr*SIZE,(rr+1)*SIZE));
+ }
+ tool=null;locked=true;render();
+ if(matches().length)setTimeout(clearMatches,100);
+ else{refill();render();locked=false}
+ $("message").textContent="Power used! ✨";tone(350,.3,"triangle");
+}
+function setTool(t){if(locked)return;tool=t;selected=null;$("message").textContent="Now tap a jewel!";render()}
+$("hammer").onclick=()=>setTool("hammer");
+$("bomb").onclick=()=>setTool("bomb");
+$("shuffle").onclick=()=>{
+ if(locked)return;
+ if(coins<15){$("message").textContent="Not enough coins!";return}
+ setTool("shuffle");
+};
+$("extra").onclick=()=>{
+ if(locked)return;
+ if(coins<25){$("message").textContent="Not enough coins!";return}
+ coins-=25;moves+=5;render();tone(650,.2);
+ $("message").textContent="5 extra moves added! 💖";
+};
+$("music").onclick=()=>{
+ audioStart();musicOn=!musicOn;
+ $("music").textContent=musicOn?"🎵 Music ON":"🎵 Music OFF";
+ if(musicOn)startMusic();else stopMusic();
+};
+$("sound").onclick=()=>{
+ soundOn=!soundOn;
+ $("sound").textContent=soundOn?"🔊 Sound ON":"🔇 Sound OFF";
+};
+$("restart").onclick=()=>newLevel(false);
+function newLevel(increase){
+ if(increase)level++;
+ score=0;moves=25;goal=500+(level-1)*250;
+ locked=false;selected=null;tool=null;
+ $("overlay").style.display="none";
+ $("message").textContent="Match 3 or more beautiful jewels!";
+ makeBoard();render();
+}
+$("next").onclick=()=>newLevel(true);
+$("again").onclick=()=>newLevel(false);
+makeBoard();render();
+document.addEventListener("click",e=>{
+ if(e.target.closest("button")&&musicOn&&!musicTimer)startMusic();
+},{once:true});
 </script>
 </body>
 </html>
+
+اب صرف یہ کریں: GitHub میں "index.html" کھولیں، پرانا کوڈ مکمل مٹائیں، یہ پورا کوڈ پیسٹ کریں اور Commit changes دبائیں۔
+
+نوٹ: میوزک اس کوڈ میں خود بننے والی دھن ہے، MP3 گانا نہیں۔ یہ موبائل میں Music ON کرنے کے بعد چلے گا۔
